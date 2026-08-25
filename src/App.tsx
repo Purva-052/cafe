@@ -1,123 +1,62 @@
 import { useState } from 'react';
 import './index.css';
 
-// UI
-import { Preloader } from './components/ui/Preloader';
-import { CustomCursor } from './components/ui/CustomCursor';
-import { ReservationModal } from './components/ui/ReservationModal';
-import { ProductDetailModal } from './components/ui/ProductDetailModal';
+import { Gate } from './components/ui/Gate';
+import { Reserve } from './components/ui/Reserve';
+import { TopBar } from './components/navigation/TopBar';
 
-// Navigation
-import { Navbar } from './components/navigation/Navbar';
-
-// Sections — "The Hour" journey
 import { Hero } from './components/sections/Hero';
-import { Arrival } from './components/sections/Arrival';
+import { Room } from './components/sections/Room';
 import { Menu } from './components/sections/Menu';
-import { LightTable } from './components/sections/LightTable';
-import { Ritual } from './components/sections/Ritual';
-import { Origin } from './components/sections/Origin';
-import { Heritage } from './components/sections/Heritage';
-import { Showcase } from './components/sections/Showcase';
-import { PhotoJournal } from './components/sections/PhotoJournal';
+import { Kitchen } from './components/sections/Kitchen';
+import { Coffee } from './components/sections/Coffee';
+import { Qahwa } from './components/sections/Qahwa';
 import { Visit } from './components/sections/Visit';
-import { Footer } from './components/sections/Footer';
+import { Ending } from './components/sections/Ending';
 
-// Hooks
+import { useReady } from './hooks/useReady';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
-import { useAudioEngine } from './hooks/useAudioEngine';
-import { useScrollAnimations } from './hooks/useScrollAnimations';
+import { useSiteMotion } from './hooks/useSiteMotion';
 
-import type { MenuItem } from './data/menuData';
+/**
+ * Hero → Room → Menu → Kitchen → Coffee → Qahwa → Visit → Ending.
+ *
+ * Loud and quiet alternate deliberately: the room fills the screen, the
+ * menu is dense and practical, the kitchen moves sideways, the coffee
+ * settles back into a reading rhythm, and qahwa turns the whole page to
+ * paper for one section before the practical information at the end.
+ */
+export default function App() {
+  const ready = useReady();
+  const [booking, setBooking] = useState(false);
+  const open = () => setBooking(true);
 
-
-function App() {
-  // Smooth scroll via Lenis
   useSmoothScroll();
-
-  // Scroll reveal animations via GSAP ScrollTrigger
-  useScrollAnimations();
-
-  // Ambient audio engine
-  const { isPlaying, toggleSound } = useAudioEngine();
-
-  // Modal state
-  const [isReservationOpen, setIsReservationOpen] = useState(false);
-  const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
+  useSiteMotion(ready);
 
   return (
     <>
-      {/* Loading screen */}
-      <Preloader />
+      <Gate ready={ready} />
 
-      {/* Desktop cursor */}
-      <CustomCursor />
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
 
-      {/* Global navigation */}
-      <Navbar
-        onOpenReservation={() => setIsReservationOpen(true)}
-        isPlaying={isPlaying}
-        onToggleSound={toggleSound}
-      />
+      <TopBar onOpenReservation={open} />
 
-      {/* ── THE HOUR — Page Journey ── */}
-      <main id="main-content">
-
-        {/* [PRE-DAWN] 4:47 AM Mountain Awakening */}
-        <Hero onOpenReservation={() => setIsReservationOpen(true)} />
-
-        {/* [FIRST LIGHT] The Café — Arrival & Sanctuary */}
-        <Arrival />
-
-        {/* [MORNING] The Menu */}
-        <Menu
-          onSelectItem={setSelectedMenuItem}
-          onOpenReservation={() => setIsReservationOpen(true)}
-        />
-
-        {/* [MIDDAY] The Craft — Four moments of precision */}
-        <Ritual />
-
-        {/* [THE WOW MOMENT] The Light Table — "Only the red ones." */}
-        <LightTable />
-
-        {/* [AFTERNOON] The Origins — Jazan mountain terraces */}
-        <Origin />
-
-        {/* [GOLDEN HOUR] The Heritage — Saudi Qahwa (LIGHT SECTION) */}
-        <Heritage />
-
-        {/* [DUSK] The Reserve — Retail products */}
-        <Showcase />
-
-        {/* [EVENING] The Journal — Stories from the highlands */}
-        <PhotoJournal />
-
-        {/* [NIGHT] Find Us — Sanctuaries & reservations */}
-        <Visit onOpenReservation={() => setIsReservationOpen(true)} />
+      <main id="main">
+        <Hero ready={ready} onOpenReservation={open} />
+        <Room />
+        <Menu onOpenReservation={open} />
+        <Kitchen />
+        <Coffee />
+        <Qahwa />
+        <Visit onOpenReservation={open} />
       </main>
 
-      {/* Footer */}
-      <Footer />
+      <Ending />
 
-      {/* Modals */}
-      <ReservationModal
-        isOpen={isReservationOpen}
-        onClose={() => setIsReservationOpen(false)}
-      />
-
-      {selectedMenuItem && (
-        <ProductDetailModal
-          item={selectedMenuItem}
-          onClose={() => setSelectedMenuItem(null)}
-          onOpenReservation={() => {
-            setSelectedMenuItem(null);
-            setIsReservationOpen(true);
-          }}
-        />
-      )}
+      <Reserve isOpen={booking} onClose={() => setBooking(false)} />
     </>
   );
 }
-
-export default App;

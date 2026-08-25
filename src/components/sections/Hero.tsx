@@ -1,159 +1,108 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowDown } from 'lucide-react';
-import { gsap } from 'gsap';
+import { Plate } from '../ui/Plate';
+import { LOCATIONS } from '../../data/locationData';
+import { gsap, reducedMotion, EASE } from '../../lib/motion';
 
-interface HeroProps {
-  onOpenReservation: () => void;
-}
+/**
+ * HERO
+ *
+ * Type-led rather than a full-bleed photograph, so the atmosphere section
+ * that follows can be the first time the room fills the screen. Says what
+ * the place is and where it is, then gets out of the way — the two things
+ * a visitor actually wants are one click each.
+ */
+export const Hero: React.FC<{ ready: boolean; onOpenReservation: () => void }> = ({
+  ready,
+  onOpenReservation,
+}) => {
+  const root = useRef<HTMLElement>(null);
 
-export const Hero: React.FC<HeroProps> = ({ onOpenReservation }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const timeRef = useRef<HTMLDivElement>(null);
-  const subtitleRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-
-  // Mouse parallax on the image
   useEffect(() => {
-    const el = containerRef.current;
-    const img = imgRef.current;
-    if (!el || !img) return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-
-    const onMove = (e: MouseEvent) => {
-      const { clientX, clientY } = e;
-      const { innerWidth, innerHeight } = window;
-      const dx = (clientX / innerWidth - 0.5) * 18;
-      const dy = (clientY / innerHeight - 0.5) * 10;
-      img.style.transform = `scale(1.08) translate(${dx}px, ${dy}px)`;
-    };
-
-    el.addEventListener('mousemove', onMove);
-    return () => el.removeEventListener('mousemove', onMove);
-  }, []);
-
-  // Hero entrance animation
-  useEffect(() => {
-    const tl = gsap.timeline({ delay: 2.2 }); // after preloader
-    if (timeRef.current) {
-      tl.fromTo(timeRef.current, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' });
-    }
-    if (subtitleRef.current) {
-      tl.fromTo(subtitleRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' }, '-=0.5');
-    }
-    if (ctaRef.current) {
-      tl.fromTo(ctaRef.current, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, '-=0.4');
-    }
-    return () => { tl.kill(); };
-  }, []);
+    if (!ready || !root.current || reducedMotion()) return;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ delay: 0.5 });
+      tl.fromTo(
+        '[data-hero-line] > span',
+        { yPercent: 112 },
+        { yPercent: 0, duration: 1.1, ease: EASE, stagger: 0.085 }
+      )
+        .fromTo(
+          '[data-hero-plate]',
+          { clipPath: 'inset(0 0 100% 0)' },
+          { clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: EASE },
+          0.3
+        )
+        .fromTo(
+          '[data-hero-plate] img',
+          { scale: 1.18 },
+          { scale: 1, duration: 1.7, ease: EASE },
+          0.3
+        )
+        .fromTo(
+          '.hero-fade',
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.85, ease: EASE, stagger: 0.07 },
+          0.85
+        );
+    }, root);
+    return () => ctx.revert();
+  }, [ready]);
 
   return (
-    <section
-      ref={containerRef}
-      className="relative w-full min-h-screen flex flex-col overflow-hidden"
-      style={{ background: '#0B0A12' }}
-      aria-label="Hero — Jazean Coffee"
-    >
-      {/* Full-bleed mountain photograph */}
-      <div className="absolute inset-0 overflow-hidden">
-        <img
-          ref={imgRef}
-          src="/images/hero-mountain.png"
-          alt="Jazan highlands mountain terraces at pre-dawn"
-          data-parallax="hero"
-          className="w-full h-full object-cover"
-          style={{
-            transformOrigin: 'center center',
-            transition: 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-          loading="eager"
-        />
-        {/* Gradient overlays */}
-        <div className="absolute inset-0" style={{
-          background: 'linear-gradient(to bottom, rgba(11,10,18,0.55) 0%, rgba(11,10,18,0.2) 40%, rgba(11,10,18,0.6) 100%)',
-        }} />
-        {/* Subtle vignette */}
-        <div className="absolute inset-0" style={{
-          background: 'radial-gradient(ellipse at center, transparent 40%, rgba(11,10,18,0.6) 100%)',
-        }} />
-      </div>
+    <section ref={root} id="top" data-ground="ember" className="hero" aria-labelledby="hero-heading">
+      <div className="column-rules" aria-hidden="true" />
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col justify-between h-screen min-h-screen px-6 md:px-10 xl:px-16 py-8">
+      <div className="hero-grid shell">
+        <p className="hero-eyebrow hero-fade t-voice t-voice-md">
+          <em>Pull up a chair.</em>
+        </p>
 
-        {/* Top spacer for nav */}
-        <div />
+        <h1 id="hero-heading" className="t-terrain t-strata hero-head">
+          <span className="mask-line" data-hero-line>
+            <span>Good coffee</span>
+          </span>
+          <span className="mask-line" data-hero-line>
+            <span>and somewhere</span>
+          </span>
+          <span className="mask-line" data-hero-line>
+            <span>to sit<span className="hero-dot">.</span></span>
+          </span>
+        </h1>
 
-        {/* Main hero text — left aligned, large */}
-        <div className="max-w-screen-2xl mx-auto w-full">
-          <div ref={timeRef} style={{ opacity: 0 }}>
-            {/* Timestamp */}
-            <div
-              className="flex items-center gap-3 mb-6 md:mb-8"
-              style={{ fontFamily: "'DM Sans', sans-serif" }}
-            >
-              <span className="w-8 h-px bg-[#C4612A]" />
-              <span className="text-[10px] tracking-[0.35em] uppercase text-[#C4612A]">
-                4 : 4 7 · A M
-              </span>
-            </div>
-
-            {/* Main headline */}
-            <h1
-              className="text-[#EDE8DF] leading-[0.88] mb-0"
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: 'clamp(3.5rem, 11vw, 12rem)',
-                fontWeight: 400,
-                letterSpacing: '-0.03em',
-              }}
-            >
-              The mountain<br />
-              <em style={{ fontStyle: 'italic', color: '#C4612A' }}>is already</em><br />
-              awake.
-            </h1>
-          </div>
-
-          {/* Subtitle + CTA */}
-          <div ref={subtitleRef} className="mt-10 md:mt-14 flex flex-col md:flex-row md:items-end gap-8 md:gap-16" style={{ opacity: 0 }}>
-            <div>
-              <p
-                className="text-[#9A9088] max-w-xs leading-relaxed mb-0"
-                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '0.875rem' }}
-              >
-                Saudi Arabia's finest Arabica, cultivated at 1,850 meters above sea level in the ancient highlands of Jazan.
-              </p>
-            </div>
-
-            <div ref={ctaRef} className="flex flex-wrap items-center gap-4" style={{ opacity: 0 }}>
-              <button onClick={onOpenReservation} className="btn-terra">
-                Reserve a Tasting
-              </button>
-              <a href="#arrival" className="btn-outline">
-                Enter the Hour
-              </a>
-            </div>
-          </div>
+        <div className="hero-plate-wrap" data-hero-plate>
+          <Plate
+            name="cafe-morning"
+            alt="The Jazean counter in the morning, light falling across the bar"
+            ratio="4 / 5"
+            grade="warm"
+            wipe="none"
+            priority
+            sizes="(max-width: 1023px) 72vw, 30vw"
+            className="hero-plate"
+          />
         </div>
 
-        {/* Bottom bar */}
-        <div className="max-w-screen-2xl mx-auto w-full flex items-center justify-between py-4">
-          <div
-            className="flex items-center gap-6 text-[#5A504A]"
-            style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '9px', letterSpacing: '0.3em', textTransform: 'uppercase' }}
-          >
-            <span>جازان</span>
-            <span className="w-8 h-px bg-[#2C1F0E]" />
-            <span>Kingdom of Saudi Arabia</span>
-          </div>
+        <p className="hero-body hero-fade t-body">
+          A coffee house in {LOCATIONS.map((l) => l.city).join(', ').replace(/, ([^,]*)$/, ' and $1')}.
+          We roast our own, bake in the morning, and pour qahwa for anyone who sits down.
+        </p>
 
-          <a
-            href="#arrival"
-            className="flex items-center gap-2 text-[#5A504A] hover:text-[#EDE8DF] transition-colors group"
-            style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '9px', letterSpacing: '0.3em', textTransform: 'uppercase' }}
-          >
-            <span>Scroll</span>
-            <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
+        <div className="hero-actions hero-fade">
+          <a href="#menu" className="act act-solid">
+            <span>See the menu</span>
+          </a>
+          <button className="act" onClick={onOpenReservation} style={{ color: 'var(--fg)' }}>
+            <span>Book a table</span>
+          </button>
+        </div>
+
+        <div className="hero-foot hero-fade">
+          <span className="t-data" style={{ color: 'var(--fg-faint)' }}>
+            جازان &nbsp;·&nbsp; Jazean Coffee Company
+          </span>
+          <a href="#room" className="hero-cue t-data">
+            <span>Have a look inside</span>
+            <span className="hero-cue-arrow" aria-hidden="true" />
           </a>
         </div>
       </div>

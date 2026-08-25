@@ -10,6 +10,9 @@ export interface MenuItem {
   notes: string[];
   description: string;
   isSignature?: boolean;
+  /** Specimen plate. Coffees show their terrain; food shows itself. */
+  plate: string;
+  plateAlt: string;
 }
 
 export const MENU_CATEGORIES = [
@@ -24,6 +27,8 @@ export const MENU_CATEGORIES = [
 export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'watad-espresso',
+    plate: 'farmer-highlands',
+    plateAlt: 'The terraces of Mount Watad at harvest',
     name: 'Watad Reserve Espresso',
     arabicName: 'إسبريسو جبل وتد',
     category: 'espresso',
@@ -37,6 +42,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'faifa-filter',
+    plate: 'journal-mountains',
+    plateAlt: 'Cloud sitting on the Faifa terraces',
     name: 'Faifa Highlands Pour-Over',
     arabicName: 'مقطرة جبال فيفاء',
     category: 'filter',
@@ -50,6 +57,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'royal-qahwa',
+    plate: 'qahwa-ceremony',
+    plateAlt: 'Saudi qahwa poured from a brass dallah',
     name: 'Royal Jazean Qahwa',
     arabicName: 'القهوة السعودية الملكية',
     category: 'heritage',
@@ -63,6 +72,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'cascara-tonic',
+    plate: 'cherries-macro',
+    plateAlt: 'Ripe coffee cherries, the husk used for cascara',
     name: 'Cascara Citrus Tonic',
     arabicName: 'تونيك القشرة والتوت',
     category: 'cold',
@@ -75,6 +86,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'alareef-nitro',
+    plate: 'crema-macro',
+    plateAlt: 'Crema swirling on a fresh extraction',
     name: 'Al Areef Velvet Nitro',
     arabicName: 'نيترو جبل العريف',
     category: 'cold',
@@ -87,6 +100,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'khayalah-cortado',
+    plate: 'pour-over',
+    plateAlt: 'A cortado being built at the counter',
     name: 'Khayalah Amber Cortado',
     arabicName: 'كورتادو جبل خيالة',
     category: 'espresso',
@@ -99,6 +114,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'pistachio-date-tart',
+    plate: 'date-tart',
+    plateAlt: 'Date and pistachio tart, cut',
     name: 'Madinah Date & Pistachio Tart',
     arabicName: 'تارت التمر والفستق',
     category: 'pastry',
@@ -108,6 +125,8 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'cardamom-brioche',
+    plate: 'journal-barista',
+    plateAlt: 'The bake counter in the morning',
     name: 'Cardamom Saffron Babka',
     arabicName: 'بابكا الهيل والزعفران',
     category: 'pastry',
